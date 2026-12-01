@@ -1,0 +1,9 @@
+timezone: America/Argentina/Buenos_Aires
+
+base_packages:
+  - ca-certificates
+  - curl
+  - jq
+  - htop
+  - vim
+  - unattended-upgrades

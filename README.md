@@ -14,6 +14,7 @@ This repo provisions the virtual machines that run the company's Kubernetes (k3s
 
 - **Hypervisor:** KVM + libvirt on Ubuntu
 - **Provisioning:** OpenTofu with the `dmacvicar/libvirt` provider
+- **Configuration:** Ansible (package upgrades, timezone, k3s and Longhorn prerequisites)
 - **OS:** Ubuntu 24.04 LTS cloud image, configured with cloud-init
 - **Network:** private NAT network `10.10.10.0/24` with internal DNS (`*.justalab.lan`)
 - **Disks:** thin-provisioned qcow2 volumes on top of a shared base image
@@ -27,6 +28,18 @@ tofu/
 ├── main.tf              # Pool, network, volumes, cloud-init and VMs
 ├── outputs.tf           # Node IPs and SSH commands
 └── templates/           # cloud-init user-data and network-config
+ansible/
+├── ansible.cfg          # Defaults: inventory, SSH user and key
+├── requirements.yml     # Ansible collections
+├── inventory/
+│   ├── hosts.yml        # k3s_server and k3s_agents groups
+│   └── group_vars/      # Timezone and base packages
+├── playbooks/
+│   ├── ping.yml         # Connectivity check
+│   └── site.yml         # Full node configuration
+└── roles/
+    ├── common/          # Upgrades, base packages, timezone, reboot if needed
+    └── k3s_prereqs/     # Swap off, kernel modules, sysctl, Longhorn deps
 ```
 
 ## Requirements
@@ -36,8 +49,11 @@ tofu/
 - [OpenTofu](https://opentofu.org) >= 1.6
 - `mkisofs` (package `genisoimage`) to build the cloud-init disks
 - An SSH key for the lab: `ssh-keygen -t ed25519 -f ~/.ssh/justalab_ed25519`
+- Ansible (`sudo apt install -y ansible`)
 
 ## Usage
+
+### 1. Create the VMs
 
 ```bash
 cd tofu
@@ -47,7 +63,18 @@ tofu apply
 tofu output ssh_commands
 ```
 
-To destroy everything and rebuild from scratch:
+### 2. Configure the nodes
+
+```bash
+cd ansible
+ansible-galaxy collection install -r requirements.yml
+ansible-playbook playbooks/ping.yml
+ansible-playbook playbooks/site.yml
+```
+
+Playbooks are idempotent: running them again only changes what drifted.
+
+### Rebuild from scratch
 
 ```bash
 tofu destroy
@@ -61,6 +88,6 @@ Known errors and fixes (AppArmor *Permission denied*, VMs that "already exist" a
 ## Roadmap
 
 - [x] VMs, network and storage as code
-- [ ] Node configuration with Ansible
+- [x] Node configuration with Ansible
 - [ ] k3s cluster (1 control plane + 2 workers)
 - [ ] MetalLB, Traefik and Longhorn
