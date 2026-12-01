@@ -1,0 +1,10 @@
+# Copy to terraform.tfvars and adjust if needed (terraform.tfvars is git-ignored)
+
+# ssh_public_key_path = "~/.ssh/justalab_ed25519.pub"
+# vm_user             = "ops"
+
+# nodes = {
+#   "k3s-cp-1" = { vcpu = 2, memory_mb = 4096, disk_gb = 40, ip = "10.10.10.10" }
+#   "k3s-w-1"  = { vcpu = 4, memory_mb = 8192, disk_gb = 60, ip = "10.10.10.11" }
+#   "k3s-w-2"  = { vcpu = 4, memory_mb = 8192, disk_gb = 60, ip = "10.10.10.12" }
+# }
